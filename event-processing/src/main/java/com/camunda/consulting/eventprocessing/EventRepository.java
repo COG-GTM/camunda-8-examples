@@ -3,6 +3,8 @@ package com.camunda.consulting.eventprocessing;
 import com.camunda.consulting.eventprocessing.EventRepository.EventEntity;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.Table;
 import java.time.OffsetDateTime;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -11,6 +13,7 @@ import org.springframework.stereotype.Repository;
 public interface EventRepository extends JpaRepository<EventEntity, String> {
 
   @Entity(name = "EVENT")
+  @Table(indexes = @Index(name = "IDX_EVENT_STATE", columnList = "state"))
   class EventEntity {
     @Id private String id;
     private String name;
