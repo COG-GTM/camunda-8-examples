@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 @SpringBootTest
 @CamundaSpringProcessTest
@@ -24,6 +25,7 @@ public class ProcessTest {
   @Autowired EventService eventService;
 
   @Autowired EventController eventController;
+  @Autowired JdbcTemplate jdbcTemplate;
 
   private static CreateEventRequest loadCreateEventRequest() {
     try (InputStream stream =
@@ -56,5 +58,15 @@ public class ProcessTest {
                     .isPresent()
                     .get()
                     .matches(e -> e.state().name().equals(StateName.PUBLISHED)));
+  }
+
+  @Test
+  void shouldIndexEventStateForPolling() {
+    Integer indexes =
+        jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM INFORMATION_SCHEMA.INDEX_COLUMNS"
+                + " WHERE TABLE_NAME = 'EVENT' AND COLUMN_NAME = 'STATE'",
+            Integer.class);
+    assertThat(indexes).isPositive();
   }
 }
